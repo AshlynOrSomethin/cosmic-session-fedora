@@ -1,6 +1,10 @@
 [source.crates-io]
 replace-with = "vendored-sources"
 
+[source."git+https://github.com/pop-os/cosmic-comp"]
+git = "https://github.com/pop-os/cosmic-comp"
+replace-with = "vendored-sources"
+
 [source."git+https://github.com/pop-os/dbus-settings-bindings"]
 git = "https://github.com/pop-os/dbus-settings-bindings"
 replace-with = "vendored-sources"
