@@ -1,7 +1,11 @@
 name: Sync with Fedora f44
 
 # Watches Fedora dist-git's f44 branch for cosmic-session and merges any
-# upstream updates on top of our patch. Release is recomputed from Koji as
+# upstream updates into this fork. Files that change on every upstream bump
+# (spec, .gitignore, sources) always conflict with this fork's edits, so
+# .github/scripts/apply-fork-changes.py takes upstream's copy and re-applies
+# the fork's changes (cosmic-term/cosmic-player as Suggests, explicit Release,
+# committed tarballs). Release is then recomputed from Koji as
 # "<fedora-release>.1" so this build's NVR always outranks Fedora's official
 # one for the same Version. Pushing triggers the Copr webhook build.
 
@@ -40,10 +44,15 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if git merge --no-edit fedora/f44; then
+          # Conflicts in the spec/.gitignore/sources are expected; the script
+          # resolves them and fails if anything else is left unmerged.
+          git merge --no-commit --no-ff fedora/f44 || true
+          if python3 .github/scripts/apply-fork-changes.py; then
+            version=$(sed -n 's/^Version:[[:space:]]*//p' cosmic-session.spec | head -n1)
+            git commit -m "Merge Fedora f44 ($version) into fork"
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
-            git merge --abort
+            git merge --abort || git reset --hard HEAD
             echo "conflict=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -66,4 +75,4 @@ jobs:
         run: |
           gh issue create \
             --title "Merge conflict syncing with Fedora f44" \
-            --body "Automatic merge of Fedora dist-git f44 into this branch failed due to a conflict. Please merge manually: https://src.fedoraproject.org/rpms/cosmic-session/tree/f44"
+            --body "Automatic merge of Fedora dist-git f44 into this branch failed with conflicts that .github/scripts/apply-fork-changes.py could not resolve. Please merge manually: https://src.fedoraproject.org/rpms/cosmic-session/tree/f44 (run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
