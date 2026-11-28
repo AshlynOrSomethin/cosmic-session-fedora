@@ -66,5 +66,13 @@
 /vendor-1.5.0.tar.gz
 /cosmic-session-1.6.0.tar.gz
 /vendor-1.6.0.tar.gz
-!/cosmic-session-1.8.0.tar.gz
-!/vendor-1.8.0.tar.gz
+/cosmic-session-1.8.0.tar.gz
+/vendor-1.8.0.tar.gz
+/cosmic-session-1.9.0.tar.gz
+/vendor-1.9.0.tar.gz
+/cosmic-session-1.10.0.tar.gz
+/vendor-1.10.0.tar.gz
+/cosmic-session-1.11.0.tar.gz
+/vendor-1.11.0.tar.gz
+!/cosmic-session-1.12.0.tar.gz
+!/vendor-1.12.0.tar.gz
