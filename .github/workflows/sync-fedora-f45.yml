@@ -1,6 +1,6 @@
-name: Sync with Fedora f44
+name: Sync with Fedora f45
 
-# Watches Fedora dist-git's f44 branch for cosmic-session and merges any
+# Watches Fedora dist-git's f45 branch for cosmic-session and merges any
 # upstream updates into this fork. Files that change on every upstream bump
 # (spec, .gitignore, sources) always conflict with this fork's edits, so
 # .github/scripts/apply-fork-changes.py takes upstream's copy and re-applies
@@ -25,7 +25,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: f44
+          ref: f45
           fetch-depth: 0
           persist-credentials: true
 
@@ -34,22 +34,22 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Fetch Fedora dist-git f44
-        run: git fetch https://src.fedoraproject.org/rpms/cosmic-session.git f44:refs/remotes/fedora/f44
+      - name: Fetch Fedora dist-git f45
+        run: git fetch https://src.fedoraproject.org/rpms/cosmic-session.git f45:refs/remotes/fedora/f45
 
       - name: Merge upstream changes
         id: merge
         run: |
-          if git merge-base --is-ancestor fedora/f44 HEAD; then
+          if git merge-base --is-ancestor fedora/f45 HEAD; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           # Conflicts in the spec/.gitignore/sources are expected; the script
           # resolves them and fails if anything else is left unmerged.
-          git merge --no-commit --no-ff fedora/f44 || true
+          git merge --no-commit --no-ff fedora/f45 || true
           if python3 .github/scripts/apply-fork-changes.py; then
             version=$(sed -n 's/^Version:[[:space:]]*//p' cosmic-session.spec | head -n1)
-            git commit -m "Merge Fedora f44 ($version) into fork"
+            git commit -m "Merge Fedora f45 ($version) into fork"
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             git merge --abort || git reset --hard HEAD
@@ -61,12 +61,12 @@ jobs:
         run: |
           python3 .github/scripts/update-release.py
           if ! git diff --cached --quiet; then
-            git commit -m "Bump Release to match Fedora f44"
+            git commit -m "Bump Release to match Fedora f45"
           fi
 
       - name: Push merged branch
         if: steps.merge.outputs.changed == 'true'
-        run: git push origin f44
+        run: git push origin f45
 
       - name: File issue on conflict
         if: steps.merge.outputs.conflict == 'true'
@@ -74,5 +74,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh issue create \
-            --title "Merge conflict syncing with Fedora f44" \
-            --body "Automatic merge of Fedora dist-git f44 into this branch failed with conflicts that .github/scripts/apply-fork-changes.py could not resolve. Please merge manually: https://src.fedoraproject.org/rpms/cosmic-session/tree/f44 (run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+            --title "Merge conflict syncing with Fedora f45" \
+            --body "Automatic merge of Fedora dist-git f45 into this branch failed with conflicts that .github/scripts/apply-fork-changes.py could not resolve. Please merge manually: https://src.fedoraproject.org/rpms/cosmic-session/tree/f45 (run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"

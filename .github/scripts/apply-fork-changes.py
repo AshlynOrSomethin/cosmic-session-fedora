@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Finish an in-progress merge of Fedora dist-git into this fork.
 
-Run after `git merge --no-commit --no-ff fedora/f44`. Several files change on
+Run after `git merge --no-commit --no-ff fedora/f45`. Several files change on
 every upstream bump and always conflict with this fork's edits, so instead of
 resolving hunks we take upstream's copy and re-apply the fork's changes:
 
@@ -28,7 +28,7 @@ import sys
 import urllib.request
 from datetime import date
 
-UPSTREAM = os.environ.get("UPSTREAM_REF", "fedora/f44")
+UPSTREAM = os.environ.get("UPSTREAM_REF", "fedora/f45")
 SPEC = "cosmic-session.spec"
 LOOKASIDE = (
     "https://src.fedoraproject.org/repo/pkgs/rpms/cosmic-session/"

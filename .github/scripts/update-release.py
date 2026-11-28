@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Recompute Release: in cosmic-session.spec as "<fedora-release>.1<dist>".
 
-Queries Koji for the newest cosmic-session build known to Fedora 44
+Queries Koji for the newest cosmic-session build known to Fedora 45
 (preferring updates-testing, since that's freshest) and rewrites the spec's
 Release field and %changelog so this fork's build NVR always outranks
 Fedora's official one for the same Version.
@@ -13,7 +13,7 @@ import xmlrpc.client
 from datetime import date
 
 SPEC = "cosmic-session.spec"
-TAGS = ["f44-updates", "f44-updates-testing", "f44"]
+TAGS = ["f45-updates", "f45-updates-testing", "f45"]
 
 
 def _version_key(version):
@@ -41,7 +41,7 @@ def latest_nvr():
 def main():
     fedora_version, fedora_release = latest_nvr()
     if fedora_version is None:
-        print("No Fedora build found for cosmic-session on f44*, skipping")
+        print("No Fedora build found for cosmic-session on f45*, skipping")
         return 0
 
     spec = open(SPEC).read()
@@ -55,7 +55,7 @@ def main():
         )
         return 0
 
-    # Koji's release includes the dist tag (e.g. "1.fc44"); strip it since
+    # Koji's release includes the dist tag (e.g. "1.fc45"); strip it since
     # our spec appends %{?dist} itself.
     fedora_release = re.sub(r"\.fc\d+$", "", fedora_release)
 
